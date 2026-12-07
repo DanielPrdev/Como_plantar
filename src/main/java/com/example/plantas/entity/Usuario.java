@@ -1,0 +1,35 @@
+package com.example.plantas.entity;
+
+import jakarta.persistence.*;
+
+@Entity
+@Table(name = "usuarios")
+public class Usuario {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    private String nome;
+    @Column(unique = true) private String email;
+    @Column(name = "senha_hash") private String senhaHash;
+    private String localizacao;
+    private java.math.BigDecimal latitude;
+    private java.math.BigDecimal longitude;
+    @Column(name = "regiao_id") private Long regiaoId;
+
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
+    public String getNome() { return nome; }
+    public void setNome(String nome) { this.nome = nome; }
+    public String getEmail() { return email; }
+    public void setEmail(String email) { this.email = email; }
+    public String getSenhaHash() { return senhaHash; }
+    public void setSenhaHash(String senhaHash) { this.senhaHash = senhaHash; }
+    public String getLocalizacao() { return localizacao; }
+    public void setLocalizacao(String localizacao) { this.localizacao = localizacao; }
+    public java.math.BigDecimal getLatitude() { return latitude; }
+    public java.math.BigDecimal getLatitudeValue() { return latitude; }
+    public void setLatitude(java.math.BigDecimal latitude) { this.latitude = latitude; }
+    public java.math.BigDecimal getLongitude() { return longitude; }
+    public void setLongitude(java.math.BigDecimal longitude) { this.longitude = longitude; }
+    public Long getRegiaoId() { return regiaoId; }
+    public void setRegiaoId(Long regiaoId) { this.regiaoId = regiaoId; }
+}

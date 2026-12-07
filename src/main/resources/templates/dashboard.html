@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Que Planta — Painel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+  <aside class="sidebar card">
+    <div class="brand"><i>🌱</i> O Que Planta</div>
+    <button class="nav-link active" data-view="home">🏡 Início</button>
+    <button class="nav-link" data-view="catalog">🌿 Plantas</button>
+    <button class="nav-link" data-view="plantings">🌱 Meus plantios</button>
+    <button class="nav-link" data-view="calendar">💡 Sugestões</button>
+    <button class="nav-link" data-view="profile">👤 Meu perfil</button>
+    <button class="btn btn-sm" id="logout" style="margin-top:auto">Sair</button>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><h1 id="hello">Olá!</h1><button type="button" class="loc-btn" id="where" title="Clique para escolher ou trocar sua cidade"></button></div>
+      <div class="tags" style="gap:.8rem"><button class="btn btn-primary" id="whatPlant">O que plantar?</button><button class="btn btn-accent" id="newPlanting">+ Novo plantio</button></div>
+    </header>
+
+    <!-- INÍCIO -->
+    <section class="view" id="view-home">
+      <div class="stats">
+        <div class="card-sm stat"><b id="sPlantings">0</b><span class="mute">plantios</span></div>
+        <div class="card-sm stat"><b id="sQty">0</b><span class="mute">plantas no total</span></div>
+      </div>
+      <div class="card" style="margin-top:1.5rem"><h2 style="margin-bottom:.8rem">Plantios recentes</h2><div class="list" id="recent"></div></div>
+    </section>
+
+    <!-- CATÁLOGO -->
+    <section class="view" id="view-catalog" hidden>
+      <div class="toolbar card" style="margin-bottom:1.25rem">
+        <div class="field"><label for="q">Buscar planta</label><input id="q" type="text" placeholder="Digite e escolha uma planta da lista"></div>
+        <div class="field"><label for="fd">Dificuldade</label><select id="fd"><option value="">Todas</option><option>Fácil</option><option>Média</option><option>Difícil</option></select></div>
+        <div class="field"><label for="ft">Tipo</label><select id="ft"><option value="">Todos</option><option value="comestivel">Comestíveis</option><option value="segura">Não tóxicas</option></select></div>
+        <div class="field"><label for="fa">Ambiente</label><select id="fa"><option value="">Todos</option><option value="VASO">Vaso</option><option value="VARANDA">Varanda</option><option value="QUINTAL">Quintal</option><option value="JARDIM">Jardim</option></select></div>
+        <div class="field"><label for="fv">Tipo de vaso</label><select id="fv"><option value="">Todos</option></select></div>
+        <div class="field"><label for="fs">Necessidade de sol</label><select id="fs"><option value="">Todas</option></select></div>
+      </div>
+      <div class="grid" id="plants"></div>
+      <button class="btn grid-more" id="plantsMore" type="button" hidden>Carregar mais plantas</button>
+    </section>
+
+    <!-- PLANTIOS -->
+    <section class="view" id="view-plantings" hidden>
+      <div class="card"><h2 style="margin-bottom:1rem">Meus plantios</h2><div class="list" id="plantingList"></div></div>
+    </section>
+
+    <!-- ÉPOCA DE PLANTIO (O que plantar?) -->
+    <section class="view" id="view-calendar" hidden>
+      <div class="toolbar card" style="margin-bottom:1.25rem;align-items:end">
+        <div class="field"><label for="cm">Mês</label><select id="cm"></select></div>
+        <div class="field"><label for="ca">Ambiente</label><select id="ca"><option value="">Todos</option><option value="VASO">Vaso</option><option value="VARANDA">Varanda</option><option value="QUINTAL">Quintal</option><option value="JARDIM">Jardim</option></select></div>
+        <p class="mute" id="cinfo" style="flex:2 1 240px;margin-bottom:1rem"></p>
+      </div>
+      <div class="card green" id="regiao" style="margin-bottom:1.5rem"></div>
+      <div class="grid" id="calendarPlants"></div>
+      <button class="btn grid-more" id="calendarMore" type="button" hidden>Carregar mais plantas</button>
+    </section>
+
+    <!-- PERFIL -->
+    <section class="view" id="view-profile" hidden>
+      <form class="card" id="profileForm" style="max-width:560px" novalidate>
+        <h2 style="margin-bottom:1rem">Meu perfil</h2>
+        <div class="field"><label for="un">Nome</label><input id="un" maxlength="150" autocomplete="name"></div>
+        <div class="field"><label for="ue">E-mail</label><input id="ue" type="email" maxlength="255" autocomplete="email"></div>
+        <div class="field"><label>Localização</label><p id="profileLocation" class="mute"></p><p class="mute" style="font-size:.85rem">Para trocar, use o botão 📍 no topo da página.</p></div>
+        <div class="field"><label for="us">Nova senha</label><input id="us" type="password" autocomplete="new-password" placeholder="Deixe em branco para manter a atual"></div>
+        <button class="btn btn-primary" type="submit">Salvar alterações</button>
+      </form>
+    </section>
+  </main>
+</div>
+
+<div class="modal" id="regionSetup">
+  <form class="card" id="regionForm">
+    <div class="modal-head" style="margin-bottom:.5rem"><h2>Onde você mora?</h2><button type="button" class="btn btn-sm" data-close aria-label="Fechar">✕</button></div>
+    <p class="mute" style="margin-bottom:1rem">Escolha seu estado e depois sua cidade. A localização não pode ser digitada.</p>
+    <div class="field">
+      <label for="regionUf">Estado</label>
+      <select id="regionUf" required><option value="">Selecione o estado</option></select>
+    </div>
+    <div class="field">
+      <label for="regionCity">Cidade</label>
+      <select id="regionCity" required disabled><option value="">Selecione primeiro o estado</option></select>
+    </div>
+    <button class="btn btn-primary btn-block" type="submit">Salvar localização</button>
+  </form>
+</div>
+
+<!-- MODAL: planta -->
+<div class="modal" id="mPlant"><div class="card" id="plantBody"></div></div>
+
+<!-- MODAL: plantio -->
+<div class="modal" id="mPlanting">
+  <form class="card" id="plantingForm">
+    <div class="modal-head"><h2 id="ptitle">Novo plantio</h2><button type="button" class="btn btn-sm" data-close aria-label="Fechar">✕</button></div>
+    <div class="field"><label for="pp">Planta</label><select id="pp" required></select></div>
+    <div class="row">
+      <div class="field"><label for="pl">Local</label><select id="pl"><option value="VASO">Vaso</option><option value="VARANDA">Varanda</option><option value="QUINTAL">Quintal</option><option value="JARDIM">Jardim</option></select></div>
+      <div class="field"><label for="pq">Quantidade</label><input id="pq" type="number" min="1" value="1" required></div>
+    </div>
+    <div class="field"><label for="pd">Data do plantio</label><input id="pd" type="date" required></div>
+    <div class="field"><label for="po">Observações</label><textarea id="po" placeholder="Opcional"></textarea></div>
+    <button class="btn btn-primary btn-block" type="submit">Salvar plantio</button>
+  </form>
+</div>
+
+<!-- MODAL: confirmar exclusão -->
+<div class="modal" id="mConfirm"><div class="card">
+  <h2>Excluir este plantio?</h2>
+  <p class="mute" style="margin:.6rem 0 1.2rem">Essa ação não pode ser desfeita.</p>
+  <div class="row"><button class="btn" data-close>Cancelar</button><button class="btn btn-accent" id="cOk">Sim, excluir</button></div>
+</div></div>
+
+<script src="script.js"></script>
+<script>
+App.auth.require();
+const { $, $$, esc, fmtDate } = App;
+const user = App.auth.user();
+
+/* ---------- dados (MOCK; com App.CFG.MOCK=false usa a API) ---------- */
+const MOCK = {
+  plantas: [
+    { id:1, req:{ temp:[20,30], agua:'media', sol:'pleno', ph:[5.5,6.5], drenagem:'boa', fertilidade:'media' }, meses:[9,10,11,12,1,2,3], ambientes:['VASO','VARANDA','QUINTAL','JARDIM'], nome_comum:'Manjericão', nome_cientifico:'Ocimum basilicum', descricao:'Erva aromática de crescimento rápido, ótima para temperos.', rega:'Regular, sem encharcar', luz_solar:'Sol pleno', tipo_solo:'Fértil e bem drenado', tipo_vaso:'Médio', dificuldade:'Fácil', comestivel:true, toxica:false, e:'🌿',
+      faq:[{pergunta:'Posso plantar em vaso?',resposta:'Sim, em vaso médio com furos de drenagem.'},{pergunta:'Quando colher?',resposta:'Quando tiver 6 a 8 folhas, cortando acima de um par de folhas.'}] },
+    { id:2, req:{ temp:[18,28], agua:'media', sol:'pleno', ph:[5.5,6.8], drenagem:'boa', fertilidade:'alta' }, meses:[8,9,10,11], ambientes:['VASO','VARANDA','QUINTAL'], nome_comum:'Tomate-cereja', nome_cientifico:'Solanum lycopersicum', descricao:'Produz bastante e se adapta bem a varandas ensolaradas.', rega:'Frequente', luz_solar:'Sol pleno (6h+)', tipo_solo:'Rico em matéria orgânica', tipo_vaso:'Grande', dificuldade:'Média', comestivel:true, toxica:false, e:'🍅',
+      faq:[{pergunta:'Precisa de tutor?',resposta:'Sim, use uma estaca para sustentar os ramos.'}] },
+    { id:3, req:{ temp:[18,30], agua:'media', sol:'difusa', ph:[5.5,7.0], drenagem:'boa', fertilidade:'media' }, meses:[1,2,3,4,5,6,7,8,9,10,11,12], ambientes:['VASO','VARANDA'], nome_comum:'Costela-de-adão', nome_cientifico:'Monstera deliciosa', descricao:'Folhagem decorativa, boa para ambientes internos claros.', rega:'Quando o solo secar', luz_solar:'Luz difusa', tipo_solo:'Leve e drenante', tipo_vaso:'Grande', dificuldade:'Fácil', comestivel:false, toxica:true, e:'🍃',
+      faq:[{pergunta:'É segura para pets?',resposta:'Não, é tóxica para cães e gatos.'}] },
+    { id:4, req:{ temp:[15,24], agua:'media', sol:'meia', ph:[6.0,6.8], drenagem:'boa', fertilidade:'alta' }, meses:[3,4,5,6,7,8], ambientes:['VASO','QUINTAL','JARDIM'], nome_comum:'Alface', nome_cientifico:'Lactuca sativa', descricao:'Folhosa de ciclo curto, prefere temperaturas amenas.', rega:'Frequente, solo úmido', luz_solar:'Meia-sombra a sol', tipo_solo:'Fértil e úmido', tipo_vaso:'Pequeno ou jardineira', dificuldade:'Fácil', comestivel:true, toxica:false, e:'🌿', faq:[] }
+  ],
+  plantios: [{ id:1, planta_id:1, local:'VASO', data_plantio:'2026-11-02', quantidade:3, observacoes:'Varanda leste' }]
+};
+const D = {
+  plantas:  () => App.CFG.MOCK ? MOCK.plantas  : App.api('/plantas'),
+  plantios: () => App.CFG.MOCK ? MOCK.plantios : App.api('/plantios'),
+  faq:      id => App.CFG.MOCK ? (MOCK.plantas.find(p => p.id === id).faq || []) : App.api('/plantas/' + id + '/faq'),
+  addPlantio: b => App.CFG.MOCK ? MOCK.plantios.push({ id: Date.now(), ...b }) : App.api('/plantios', { method:'POST', body:b }),
+  regiao: () => App.api('/regioes/me'),   // clima e solo vêm do back-end
+  recomendar: (m, amb) => App.api('/recomendacoes?mes=' + m + '&ambiente=' + encodeURIComponent(amb || 'QUINTAL')),   // cálculo no back-end
+  calendario: m => App.CFG.MOCK ? MOCK.plantas.filter(p => p.meses.includes(m)) : App.api('/plantas/calendario?mes=' + m),  // região do perfil
+  updPlantio: (id, b) => App.CFG.MOCK ? Object.assign(MOCK.plantios.find(x => x.id === id), b) : App.api('/plantios/' + id, { method:'PUT', body:b }),
+  delPlantio: id => App.CFG.MOCK ? MOCK.plantios.splice(MOCK.plantios.findIndex(x => x.id === id), 1) : App.api('/plantios/' + id, { method:'DELETE' }),
+  saveProfile: b => App.CFG.MOCK ? b : App.api('/usuarios/me', { method:'PUT', body:b })
+};
+
+let plants = [], plantings = [], picked = null;
+const PLANTS_PER_PAGE = 24;
+let plantPage = 1, calendarPage = 1, calendarResults = [];
+const LOCAL = { VASO:'Vaso', VARANDA:'Varanda', QUINTAL:'Quintal', JARDIM:'Jardim' };
+const sciRepetido = p => !!p.nome_cientifico && plants.filter(x => x.nome_cientifico === p.nome_cientifico).length > 1;
+const pname = id => plants.find(p => p.id === id)?.nome_comum || 'Planta';
+const plantImage = (p, style = '') => {
+  const url = App.fotoConfiavel(p.imagem_url) ? p.imagem_url : null;
+  return `<div class="pic" ${style} data-sci="${esc(p.nome_cientifico || '')}" data-nome="${esc(p.nome_comum)}" data-dup="${sciRepetido(p) ? 1 : ''}">${url ? `<img src="${esc(url)}" referrerpolicy="no-referrer" onerror="App.fotoFalhou(this)" alt="${esc(p.nome_comum)}" loading="lazy" decoding="async">` : (p.e || '🌱')}</div>`;
+};
+
+/* ---------- navegação ---------- */
+function go(v) {
+  $$('.view').forEach(s => s.hidden = s.id !== 'view-' + v);
+  $$('.nav-link').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  if (v === 'calendar') renderCalendar();
+  if (v === 'profile') fillProfile();
+}
+$$('.nav-link').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+$('#logout').addEventListener('click', App.auth.logout);
+
+/* ---------- render ---------- */
+function renderHome() {
+  $('#hello').textContent = 'Olá, ' + (user.nome || 'jardineiro') + '!';
+  $('#where').textContent = '📍 ' + (user.localizacao || 'Escolher minha cidade') + ' ▾';
+  $('#where').classList.toggle('vazio', !user.localizacao);
+  $('#sPlantings').textContent = plantings.length;
+  $('#sQty').textContent = plantings.reduce((s, p) => s + Number(p.quantidade), 0);
+  $('#recent').innerHTML = plantings.slice(-4).reverse().map(p => itemHtml(p)).join('') || '<p class="mute">Nenhum plantio ainda. Registre o primeiro em “Novo plantio”.</p>';
+}
+const itemHtml = (p, actions) => `<div class="card-sm item"><div><b>${esc(pname(p.planta_id))}</b><div class="mute">${p.quantidade}× · ${LOCAL[p.local]} · ${fmtDate(p.data_plantio)}</div></div>${actions
+  ? `<div class="tags"><button class="btn btn-sm" data-edit="${p.id}">Editar</button><button class="btn btn-sm" data-del="${p.id}">Excluir</button></div>`
+  : `<span class="badge y">${LOCAL[p.local]}</span>`}</div>`;
+
+const plantCard = p => `<article class="card plant" tabindex="0" data-id="${p.id}">
+      ${plantImage(p)}
+      <h3>${esc(p.nome_comum)}</h3><span class="mute"><i>${esc(p.nome_cientifico)}</i></span>
+      <div class="tags"><span class="badge">${esc(p.dificuldade)}</span>${p.comestivel ? '<span class="badge y">Comestível</span>' : ''}${p.toxica ? '<span class="badge r">Tóxica</span>' : ''}</div></article>`;
+
+function renderPlants(reset = true) {
+  if (reset) plantPage = 1;
+  const v = id => $('#' + id).value, d = v('fd'), t = v('ft'), a = v('fa'), vs = v('fv'), sol = v('fs');
+  const list = plants.filter(p => (!picked || p.id === picked) && (!d || p.dificuldade === d) && (!a || (p.ambientes || []).includes(a))
+    && (!vs || p.tipo_vaso === vs) && (!sol || p.luz_solar === sol) && (t !== 'comestivel' || p.comestivel) && (t !== 'segura' || !p.toxica));
+  const visible = list.slice(0, plantPage * PLANTS_PER_PAGE);
+  $('#plants').innerHTML = visible.map(p => plantCard(p)).join('') || '<p class="mute">Nenhuma planta encontrada com esses filtros. Tente remover algum.</p>';
+  $('#plantsMore').hidden = visible.length >= list.length;
+}
+$('#plantsMore').addEventListener('click', () => { plantPage++; renderPlants(false); });
+function renderPlantings() {
+  $('#plantingList').innerHTML = plantings.slice().reverse().map(p => itemHtml(p, true) + (p.observacoes ? `<p class="mute" style="margin:-.4rem 0 0 1rem">${esc(p.observacoes)}</p>` : '')).join('') || '<p class="mute">Você ainda não registrou plantios.</p>';
+}
+const refresh = () => { renderHome(); renderPlantings(); };
+
+/* ---------- modal da planta (detalhes e FAQ) ---------- */
+document.addEventListener('click', e => { const c = e.target.closest('.plant'); if (c) openPlant(+c.dataset.id); });
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.classList.contains('plant')) e.target.click(); });
+
+async function openPlant(id) {
+  const p = plants.find(x => x.id === id), faq = await D.faq(id);
+  $('#plantBody').innerHTML = `<div class="modal-head"><div><h2>${esc(p.nome_comum)}</h2><i class="mute">${esc(p.nome_cientifico)}</i></div><button class="btn btn-sm" data-close aria-label="Fechar">✕</button></div>
+    ${plantImage(p, 'style="width:150px;margin-bottom:1rem"')}
+    <p style="margin-bottom:1rem">${esc(p.descricao)}</p>
+    <div class="grid" style="grid-template-columns:1fr 1fr;margin-bottom:1rem">
+      ${[['💧 Rega',p.rega],['☀️ Luz',p.luz_solar],['🌍 Solo',p.tipo_solo],['🌱 Vaso',p.tipo_vaso]].map(([k,v]) => `<div class="card-in"><b>${k}</b><br>${esc(v)}</div>`).join('')}
+    </div>
+    ${faq.length ? '<h3 style="margin-bottom:.6rem">Dúvidas comuns</h3><div class="list" style="margin-bottom:1.2rem">' + faq.map(f => `<details class="faq"><summary>${esc(f.pergunta)}</summary><p style="margin-top:.5rem">${esc(f.resposta)}</p></details>`).join('') + '</div>' : ''}
+    <div class="row"><button class="btn btn-accent" id="plantThis">Plantar esta</button></div>`;
+  $('#plantThis').onclick = () => { App.modal.close('mPlant'); openPlanting(id); };
+  App.modal.open('mPlant');
+}
+
+/* ---------- novo plantio ---------- */
+let editId = null, delId = null;
+function openPlanting(plantId, p) {
+  editId = p ? p.id : null;
+  $('#ptitle').textContent = p ? 'Editar plantio' : 'Novo plantio';
+  $('#pp').innerHTML = plants.map(x => `<option value="${x.id}">${esc(x.nome_comum)}</option>`).join('');
+  if (plantId) $('#pp').value = plantId;
+  $('#pl').value = p?.local || 'VASO'; $('#pq').value = p?.quantidade || 1;
+  $('#pd').value = p?.data_plantio || new Date().toISOString().slice(0, 10);
+  $('#po').value = p?.observacoes || '';
+  App.modal.open('mPlanting');
+}
+$('#newPlanting').addEventListener('click', () => openPlanting());
+$('#plantingForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = { planta_id: +$('#pp').value, local: $('#pl').value, data_plantio: $('#pd').value, quantidade: +$('#pq').value, observacoes: $('#po').value.trim() || null };
+  if (!body.planta_id || !body.data_plantio) return App.toast('Escolha a planta e a data do plantio.', 'error');
+  if (!(body.quantidade >= 1)) return App.toast('A quantidade deve ser pelo menos 1.', 'error');
+  try { editId ? await D.updPlantio(editId, body) : await D.addPlantio(body); plantings = await D.plantios(); refresh(); App.modal.close('mPlanting'); App.toast(editId ? 'Plantio atualizado.' : 'Plantio salvo.'); }
+  catch (err) { App.toast(err.message, 'error'); }
+});
+['fd', 'ft', 'fa', 'fv', 'fs'].forEach(i => $('#' + i).addEventListener('input', () => renderPlants()));
+// Busca: dá para digitar, mas só vale escolher uma planta que aparece na lista.
+App.autocomplete($('#q'), {
+  items: () => plants,
+  label: p => p.nome_comum,
+  match: p => p.nome_comum + ' ' + (p.nome_cientifico || ''),
+  onSelect: p => { picked = p.id; renderPlants(); },
+  onClear: () => { picked = null; renderPlants(); }
+});
+$('#whatPlant').addEventListener('click', () => go('calendar'));
+
+/* ---------- editar / excluir plantio (com confirmação) ---------- */
+$('#plantingList').addEventListener('click', e => {
+  const ed = e.target.closest('[data-edit]'), del = e.target.closest('[data-del]');
+  if (ed) { const p = plantings.find(x => x.id === +ed.dataset.edit); openPlanting(p.planta_id, p); }
+  if (del) { delId = +del.dataset.del; App.modal.open('mConfirm'); }
+});
+$('#cOk').addEventListener('click', async () => {
+  try { await D.delPlantio(delId); plantings = await D.plantios(); refresh(); App.toast('Plantio excluído.'); } catch (err) { App.toast(err.message, 'error'); }
+  App.modal.close('mConfirm');
+});
+
+/* ---------- calendário: o que plantar em cada mês ---------- */
+const MESES = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+$('#cm').innerHTML = MESES.map((m, i) => `<option value="${i + 1}">${m}</option>`).join('');
+$('#cm').value = new Date().getMonth() + 1;   // mês atual por padrão
+const CLASSE = { OTIMA: ['Ótima', 'y'], BOA: ['Boa', ''], COM_CUIDADOS: ['Com cuidados', 'r'] };
+const recCard = r => {
+  const p = r.planta || plants.find(x => x.id === r.planta_id), [rot, cor] = CLASSE[r.classe];
+  const li = (arr, mark) => arr.map(t => `<li>${mark} ${esc(t)}</li>`).join('');
+  return `<article class="card plant" tabindex="0" data-id="${p.id}">
+    ${plantImage(p)}
+    <h3>${esc(p.nome_comum)}</h3>
+    <div class="tags"><span class="badge ${cor}">${rot} · ${r.score}%</span></div>
+    <div class="bar"><i style="width:${r.score}%"></i></div>
+    <details class="faq" onclick="event.stopPropagation()"><summary>Por que?</summary><ul class="why">${li(r.motivos, '✓')}${li(r.alertas, '▲')}${li(r.correcoes, '+')}</ul></details></article>`;
+};
+async function renderCalendar() {
+  const m = +$('#cm').value, amb = $('#ca').value;
+  calendarPage = 1;
+  $('#calendarMore').hidden = true;
+  $('#cinfo').textContent = 'Plantas recomendadas para ' + (user.localizacao || 'a sua região') + ' em ' + MESES[m - 1] + '. Clique para ver a ficha técnica.';
+  try {
+    const [reg, list] = await Promise.all([D.regiao(), D.recomendar(m, amb)]), c = reg.clima[m - 1];
+    calendarResults = list;
+    $('#regiao').innerHTML = `<h2>${esc(reg.cidade)} · ${esc(reg.uf)}</h2><div class="grid" style="margin-top:1rem;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))">
+      <div class="card-in"><b>🍃 Clima em ${MESES[m - 1]}</b><br>${c.tmin}° a ${c.tmax}°C · chuva ${c.chuva} mm<br><span class="mute">${reg.estacao.chuvosa.includes(m) ? 'Estação chuvosa' : 'Estação seca'} (${esc(reg.koppen)})</span></div>
+      <div class="card-in"><b>☀️ Sol</b><br>cerca de ${c.sol} h por dia</div>
+      <div class="card-in"><b>🪨 Solo</b><br>${esc(reg.solo.classe)}<br><span class="mute">pH ${reg.solo.ph[0]}–${reg.solo.ph[1]} · fertilidade ${esc(reg.solo.fertilidade)} · drenagem ${esc(reg.solo.drenagem)}</span></div></div>`;
+    renderCalendarPlants();
+  } catch (err) { App.toast(err.message, 'error'); }
+}
+function renderCalendarPlants() {
+  const visible = calendarResults.slice(0, calendarPage * PLANTS_PER_PAGE);
+  $('#calendarPlants').innerHTML = visible.map(recCard).join('') || '<p class="mute">Nenhuma planta recomendada para este mês e ambiente na sua região.</p>';
+  $('#calendarMore').hidden = visible.length >= calendarResults.length;
+}
+$('#calendarMore').addEventListener('click', () => { calendarPage++; renderCalendarPlants(); });
+['cm', 'ca'].forEach(i => $('#' + i).addEventListener('input', renderCalendar));
+
+/* ---------- perfil ---------- */
+function fillProfile() {
+  $('#un').value = user.nome || '';
+  $('#ue').value = user.email || '';
+  $('#profileLocation').textContent = user.localizacao || 'Selecione sua região e cidade.';
+  $('#us').value = '';
+}
+const IBGE_API = 'https://servicodados.ibge.gov.br/api/v1/localidades';
+const comTimeout = (promessa, ms) => Promise.race([promessa,
+  new Promise((_, rej) => setTimeout(() => rej(new Error('Tempo esgotado ao consultar as cidades.')), ms))]);
+// tenta o back-end; se ele não conseguir falar com o IBGE, o navegador consulta o IBGE direto
+async function listarUfs() {
+  try { return await comTimeout(App.api('/localidades/ufs'), 12000); }
+  catch (e) {
+    console.warn('Back-end sem IBGE, consultando direto:', e.message);
+    const r = await comTimeout(fetch(IBGE_API + '/estados?orderBy=nome'), 12000);
+    if (!r.ok) throw new Error('Não foi possível carregar os estados.');
+    return (await r.json()).map(x => ({ id: x.id, sigla: x.sigla, nome: x.nome }));
+  }
+}
+async function listarMunicipios(uf) {
+  try { return await comTimeout(App.api('/localidades/municipios?uf=' + encodeURIComponent(uf)), 12000); }
+  catch (e) {
+    console.warn('Back-end sem IBGE, consultando direto:', e.message);
+    const r = await comTimeout(fetch(IBGE_API + '/estados/' + encodeURIComponent(uf) + '/municipios?orderBy=nome'), 12000);
+    if (!r.ok) throw new Error('Não foi possível carregar as cidades.');
+    return (await r.json()).map(x => ({ codigo_ibge: x.id, nome: x.nome }));
+  }
+}
+async function abrirSeletorRegiao(obrigatorio = false) {
+  const ufSelect = $('#regionUf'), citySelect = $('#regionCity');
+  const locationParts = (user.localizacao || '').split(',').map(p => p.trim());
+  const estados = await listarUfs();
+  ufSelect.innerHTML = '<option value="">Selecione o estado</option>' +
+    estados.map(uf => `<option value="${esc(uf.sigla)}">${esc(uf.nome)} (${esc(uf.sigla)})</option>`).join('');
+  ufSelect.value = locationParts.length > 1 ? locationParts[1] : '';
+  citySelect.innerHTML = '<option value="">Selecione primeiro o estado</option>';
+  citySelect.disabled = true;
+  if (ufSelect.value) {
+    await carregarCidades(ufSelect.value, locationParts[0]);
+  }
+  $('#regionSetup').dataset.required = obrigatorio ? 'true' : '';
+  $('#regionSetup').toggleAttribute('data-required', obrigatorio);
+  App.modal.open('regionSetup');
+}
+async function carregarCidades(uf, cidadeSelecionada = '') {
+  const citySelect = $('#regionCity');
+  citySelect.disabled = true;
+  citySelect.innerHTML = '<option value="">Carregando cidades...</option>';
+  let cidades;
+  try { cidades = await listarMunicipios(uf); }
+  catch (err) {
+    citySelect.innerHTML = '<option value="">Não foi possível carregar. Escolha o estado novamente.</option>';
+    citySelect.disabled = true;
+    throw err;
+  }
+  citySelect.innerHTML = '<option value="">Selecione a cidade</option>' +
+    cidades.map(c => `<option value="${c.codigo_ibge}" data-nome="${esc(c.nome)}">${esc(c.nome)}</option>`).join('');
+  const atual = cidades.find(c => c.nome === cidadeSelecionada);
+  if (atual) citySelect.value = atual.codigo_ibge;
+  citySelect.disabled = cidades.length === 0;
+  if (cidades.length === 0) {
+    citySelect.innerHTML = '<option value="">Nenhuma cidade cadastrada neste estado</option>';
+  }
+}
+$('#regionUf').addEventListener('change', async () => {
+  if (!$('#regionUf').value) {
+    $('#regionCity').disabled = true;
+    $('#regionCity').innerHTML = '<option value="">Selecione primeiro o estado</option>';
+    return;
+  }
+  try { await carregarCidades($('#regionUf').value); }
+  catch (err) { App.toast(err.message, 'error'); }
+});
+$('#regionForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const cidadeOption = $('#regionCity').selectedOptions[0];
+  const codigoIbge = $('#regionCity').value;
+  if (!codigoIbge || !cidadeOption) return App.toast('Selecione sua cidade.', 'error');
+  const btn = $('#regionForm').querySelector('[type=submit]');
+  if (btn) btn.disabled = true;
+  App.toast('Buscando clima e solo da sua cidade… pode levar alguns segundos.');
+  try {
+    const updatedUser = await App.api('/usuarios/me/regiao', {
+      method: 'PUT',
+      body: {
+        codigo_ibge: codigoIbge,
+        cidade: cidadeOption.dataset.nome,
+        uf: $('#regionUf').value
+      }
+    });
+    Object.assign(user, updatedUser);
+    App.auth.login(user, App.store.get('oqp_token'));
+    $('#regionSetup').classList.remove('open');
+    $('#regionSetup').removeAttribute('data-required');
+    renderHome();
+    fillProfile();
+    App.toast('Localização salva: ' + user.localizacao + '. Atualizando as recomendações…');
+    go('calendar');   // recarrega clima, solo e plantas da cidade nova (antes a tela ficava com os dados da cidade antiga)
+    if (!updatedUser.regiao_id) {
+      App.toast('Localização salva. Ainda não há dados de clima e solo para recomendações nesta cidade.', 'error');
+    }
+  } catch (err) { App.toast(err.message, 'error'); }
+  finally { if (btn) btn.disabled = false; }
+});
+$('#where').addEventListener('click', async () => {
+  try { await abrirSeletorRegiao(false); }
+  catch (err) { App.toast(err.message, 'error'); }
+});
+$('#profileForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const body = { nome: $('#un').value.trim(), email: $('#ue').value.trim() }, senha = $('#us').value;
+  if (!body.nome) return App.toast('Informe seu nome.', 'error');
+  if (!body.email || !$('#ue').checkValidity()) return App.toast('Informe um e-mail válido.', 'error');
+  if (senha) { if (senha.length < 8) return App.toast('A nova senha precisa ter pelo menos 8 caracteres.', 'error'); body.senha = senha; }
+  try { const updated = await D.saveProfile(body); Object.assign(user, updated); App.auth.login(user, App.store.get('oqp_token')); renderHome(); $('#us').value = ''; App.toast('Perfil atualizado.'); }
+  catch (err) { App.toast(err.message, 'error'); }
+});
+
+/* opções dos filtros que vêm dos dados */
+const fill = (id, vals) => $('#' + id).insertAdjacentHTML('beforeend', [...new Set(vals.filter(Boolean))].map(v => `<option>${esc(v)}</option>`).join(''));
+
+/* ---------- início ---------- */
+(async () => {
+  try {
+    const session = await App.api('/auth/me');
+    Object.assign(user, session.usuario);
+    App.auth.login(user, App.store.get('oqp_token'));
+  } catch {
+    App.auth.logout();
+    return;
+  }
+  try {
+    await App.api('/regioes/me');
+  } catch (err) {
+    if (err.message.includes('Ainda não temos dados para a sua região') && !user.localizacao) {
+      App.toast('Clique no botão 📍 no topo para escolher sua cidade.');
+    } else {
+      App.toast(err.message, 'error');
+    }
+  }
+  try {
+    [plants, plantings] = await Promise.all([D.plantas(), D.plantios()]);
+  } catch (err) {
+    App.toast('Não foi possível carregar os dados: ' + err.message, 'error');
+  }
+  fill('fv', plants.map(p => p.tipo_vaso)); fill('fs', plants.map(p => p.luz_solar));
+  renderPlants(); refresh();
+})();
+</script>
+</body>
+</html>

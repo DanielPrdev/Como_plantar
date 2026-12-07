@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O Que Planta — Entrar</title>
+<link rel="stylesheet" href="style.css">
+<style>
+  .auth{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr;gap:2rem;align-items:center;padding:2rem;max-width:1150px;margin:auto}
+  .hero{display:grid;gap:1.2rem}
+  .forms{display:grid}
+  .pane{grid-area:1/1;transition:opacity .3s,transform .3s}
+  .pane.off{opacity:0;transform:translateX(24px);pointer-events:none;visibility:hidden}
+  .switch{text-align:center;margin-top:1rem}
+  .switch button{font:inherit;font-weight:800;color:var(--g7);background:none;border:0;cursor:pointer;text-decoration:underline}
+  @media(max-width:860px){.auth{grid-template-columns:1fr}.hero .shapes{display:none}}
+</style>
+</head>
+<body>
+<main class="auth">
+  <section class="hero">
+    <div class="brand"><i>🌱</i> O Que Planta</div>
+    <h1>Descubra o que plantar onde você mora</h1>
+    <p class="mute">Receba sugestões de plantas pelo clima da sua região, registre seus plantios e avalie o que deu certo.</p>
+    <div class="shapes" aria-hidden="true"><i class="s-circle"></i><i class="s-square"></i><i class="s-tri"></i></div>
+  </section>
+
+  <section class="card" aria-live="polite">
+    <div class="forms">
+      <!-- LOGIN -->
+      <form class="pane" id="loginForm" novalidate>
+        <h2 style="margin-bottom:.3rem">Entrar</h2>
+        <p class="mute" style="margin-bottom:1.2rem">Acesse seu jardim.</p>
+        <div class="field"><label for="le">E-mail</label><input id="le" type="email" autocomplete="email" required placeholder="voce@email.com"><span class="err"></span></div>
+        <div class="field"><label for="ls">Senha</label><input id="ls" type="password" autocomplete="current-password" required placeholder="Sua senha"><span class="err"></span></div>
+        <p class="switch" style="text-align:right;margin:-.4rem 0 1rem"><button type="button" data-go="forgot">Esqueci minha senha</button></p>
+        <button class="btn btn-primary btn-block" type="submit">Entrar</button>
+        <p class="switch">Ainda não tem conta? <button type="button" data-go="register">Criar conta</button></p>
+      </form>
+
+      <!-- RECUPERAR SENHA -->
+      <form class="pane off" id="forgotForm" novalidate>
+        <h2 style="margin-bottom:.3rem">Recuperar senha</h2>
+        <p class="mute" style="margin-bottom:1.2rem">Enviaremos um link de recuperação para o seu e-mail.</p>
+        <div class="field"><label for="fe">E-mail</label><input id="fe" type="email" autocomplete="email" required placeholder="voce@email.com"><span class="err"></span></div>
+        <button class="btn btn-primary btn-block" type="submit">Enviar link</button>
+        <p class="switch"><button type="button" data-go="login">Voltar ao login</button></p>
+      </form>
+
+      <!-- CADASTRO -->
+      <form class="pane off" id="registerForm" novalidate>
+        <h2 style="margin-bottom:.3rem">Criar conta</h2>
+        <p class="mute" style="margin-bottom:1.2rem">Leva menos de um minuto.</p>
+        <div class="field"><label for="rn">Nome</label><input id="rn" maxlength="150" autocomplete="name" required placeholder="Seu nome"><span class="err"></span></div>
+        <div class="field"><label for="re">E-mail</label><input id="re" type="email" maxlength="255" autocomplete="email" required placeholder="voce@email.com"><span class="err"></span></div>
+        <div class="field"><label for="rs">Senha</label><input id="rs" type="password" minlength="8" autocomplete="new-password" required placeholder="Mínimo 8 caracteres"><span class="err"></span></div>
+        <button class="btn btn-primary btn-block" type="submit">Criar conta</button>
+        <p class="switch">Já tem conta? <button type="button" data-go="login">Entrar</button></p>
+      </form>
+    </div>
+  </section>
+</main>
+
+<script src="script.js"></script>
+<script>
+const { $, $$ } = App;
+const login = $('#loginForm'), reg = $('#registerForm');
+
+function show(which) {
+  ['login', 'register', 'forgot'].forEach(n => $('#' + n + 'Form').classList.toggle('off', n !== which));
+  document.title = 'O Que Planta — ' + { login: 'Entrar', register: 'Criar conta', forgot: 'Recuperar senha' }[which];
+  $('input', $('#' + which + 'Form')).focus();
+}
+$$('[data-go]').forEach(b => b.addEventListener('click', () => show(b.dataset.go)));
+
+function check(form) {
+  let ok = true;
+  $$('input[required]', form).forEach(i => {
+    const msg = !i.value.trim() ? 'Preencha este campo.' : !i.checkValidity() ? (i.type === 'email' ? 'E-mail inválido.' : 'Mínimo de ' + i.minLength + ' caracteres.') : '';
+    i.parentElement.querySelector('.err').textContent = msg;
+    if (msg) ok = false;
+  });
+  return ok;
+}
+
+$('#forgotForm').addEventListener('submit', async e => {
+  e.preventDefault(); if (!check(e.target)) return;
+  try {
+    if (!App.CFG.MOCK) await App.api('/auth/recuperar-senha', { method: 'POST', body: { email: $('#fe').value.trim() } });
+    App.toast('Se o e-mail estiver cadastrado, enviamos o link de recuperação.'); show('login');
+  } catch (err) { App.toast(err.message, 'error'); }
+});
+
+login.addEventListener('submit', async e => {
+  e.preventDefault(); if (!check(login)) return;
+  const body = { email: $('#le').value.trim(), senha: $('#ls').value };
+  try {
+    if (App.CFG.MOCK) App.auth.login({ id: 1, nome: body.email.split('@')[0], email: body.email, localizacao: 'Águas Lindas de Goiás, GO' }, 'mock');
+    else { const d = await App.api('/auth/login', { method: 'POST', body }); App.auth.login(d.usuario, d.token); }
+    location.href = 'dashboard.html';
+  } catch (err) { App.toast(err.message, 'error'); }
+});
+
+reg.addEventListener('submit', async e => {
+  e.preventDefault(); if (!check(reg)) return;
+  const body = { nome: $('#rn').value.trim(), email: $('#re').value.trim(), senha: $('#rs').value,
+  };
+  try {
+    if (App.CFG.MOCK) App.auth.login({ id: 1, ...body, senha: undefined }, 'mock');
+    else { await App.api('/usuarios', { method: 'POST', body }); const d = await App.api('/auth/login', { method: 'POST', body: { email: body.email, senha: body.senha } }); App.auth.login(d.usuario, d.token); }
+    App.toast('Conta criada!');
+    setTimeout(() => location.href = 'dashboard.html', 600);
+  } catch (err) { App.toast(err.message, 'error'); }
+});
+
+if (!App.CFG.MOCK && App.auth.user()) location.href = 'dashboard.html';   // em MOCK o login sempre aparece
+</script>
+</body>
+</html>
